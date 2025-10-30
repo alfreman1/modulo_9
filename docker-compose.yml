@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: productos-postgres
+    environment:
+      POSTGRES_DB: productos_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - productos-network
+
+  auth-service:
+    build: ./auth-service
+    container_name: productos-auth-service
+    env_file:
+      - ./auth-service/env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/productos_db
+      JWT_SECRET: your-super-secret-jwt-key
+      PORT: 3002
+    ports:
+      - "3002:3002"
+    depends_on:
+      - postgres
+    networks:
+      - productos-network
+    volumes:
+      - ./auth-service:/app
+      - /app/node_modules
+
+  product-service:
+    build: ./product-service
+    container_name: productos-product-service
+    env_file:
+      - ./product-service/env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/productos_db
+      PORT: 3003
+    ports:
+      - "3003:3003"
+    depends_on:
+      - postgres
+    networks:
+      - productos-network
+    volumes:
+      - ./product-service:/app
+      - /app/node_modules
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: productos-api-gateway
+    env_file:
+      - ./api-gateway/env.example
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:3002
+      PRODUCT_SERVICE_URL: http://product-service:3003
+      PORT: 3001
+    ports:
+      - "3001:3001"
+    depends_on:
+      - auth-service
+      - product-service
+    networks:
+      - productos-network
+    volumes:
+      - ./api-gateway:/app
+      - /app/node_modules
+
+  frontend:
+    build: ./frontend
+    container_name: productos-frontend
+    env_file:
+      - ./frontend/env.example
+    environment:
+      VITE_API_BASE_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    networks:
+      - productos-network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
+
+networks:
+  productos-network:
+    driver: bridge
