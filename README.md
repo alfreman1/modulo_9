@@ -92,9 +92,9 @@ docker-compose up --build
 
 ## Despliegue en Kubernetes
 
-### Opción 1: Usando k3d (Recomendado - Más Rápido)
+### Opción 1: Usando k3d
 
-k3d es más ligero y rápido que Minikube, perfecto para desarrollo local.
+k3d es más ligero y rápido perfecto para desarrollo local.
 
 #### Método Rápido (Scripts Automatizados)
 
@@ -138,21 +138,6 @@ kubectl apply -f k8s-manifests/
 # 6. Acceder directamente (sin port-forwarding)
 # Frontend: http://localhost:3000
 # API Gateway: http://localhost:3001
-```
-
-### Opción 2: Usando Minikube (Tradicional)
-
-#### Método Rápido (Scripts Automatizados)
-
-```bash
-# Linux/Mac
-chmod +x check-requirements.sh deploy-k8s.sh cleanup-k8s.sh
-./check-requirements.sh    # Verificar requisitos
-./deploy-k8s.sh           # Desplegar automáticamente
-
-# Windows
-check-requirements.bat    # Verificar requisitos
-deploy-k8s.bat           # Desplegar automáticamente
 ```
 
 ### Método Manual (Pasos Detallados)
@@ -229,7 +214,7 @@ kubectl port-forward -n productos-app service/api-gateway 3001:3001
 
 ### Limpieza del Despliegue
 
-#### Con k3d (Recomendado)
+#### Con k3d
 
 ```bash
 # Linux/Mac
@@ -242,31 +227,6 @@ cleanup-k3d.bat
 # O manualmente
 k3d cluster delete productos-cluster
 ```
-
-#### Con Minikube
-
-```bash
-# Linux/Mac
-chmod +x cleanup-k8s.sh
-./cleanup-k8s.sh
-
-# Windows
-cleanup-k8s.bat
-
-# O manualmente
-kubectl delete namespace productos-app
-```
-
-### Comparación: k3d vs Minikube
-
-| Característica       | k3d                  | Minikube                    |
-| -------------------- | -------------------- | --------------------------- |
-| **Velocidad**        | ⚡ Muy rápido (~10s) | 🐌 Más lento (~1-2min)      |
-| **Recursos**         | 💚 Muy bajos         | 🟡 Moderados                |
-| **Acceso**           | 🔗 Directo a puertos | 🔄 Requiere port-forwarding |
-| **Complejidad**      | 💚 Simple            | 🟡 Media                    |
-| **Compatibilidad**   | 🟡 Buena             | ✅ Excelente                |
-| **Recomendado para** | 🚀 Desarrollo rápido | 🏢 Aprendizaje completo     |
 
 ## Endpoints de la API
 
